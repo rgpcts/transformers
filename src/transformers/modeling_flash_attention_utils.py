@@ -13,7 +13,6 @@
 # limitations under the License.
 import inspect
 import os
-import warnings
 from typing import Optional, TypedDict
 
 import torch
@@ -265,14 +264,6 @@ def _prepare_from_posids(query, key, value, position_ids, query_length):
         max_length_q = cu_seq_lens_q.diff().max().item()
         max_length_k = max_length_q
     return (query, key, value, (cu_seq_lens_q, cu_seq_lens_k), (max_length_q, max_length_k))
-
-
-def _prepare_flash_attention_from_position_ids(query, key, value, position_ids):
-    warnings.warn(
-        "prepare_fa2_from_position_ids is deprecated, use _prepare_from_posids",
-        FutureWarning,
-    )
-    return _prepare_from_posids(query, key, value, position_ids)
 
 
 def fa_peft_integration_check(q, k, v, target_dtype: Optional[torch.dtype] = None):
