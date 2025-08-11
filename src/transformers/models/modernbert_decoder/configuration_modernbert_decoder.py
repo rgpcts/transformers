@@ -19,7 +19,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-from ...configuration_utils import PretrainedConfig
+
+from ...configuration_utils import PretrainedConfig, layer_type_validation
+from ...modeling_rope_utils import rope_config_validation
 
 
 class ModernBertDecoderConfig(PretrainedConfig):
@@ -33,73 +35,71 @@ class ModernBertDecoderConfig(PretrainedConfig):
     documentation from [`PretrainedConfig`] for more information.
 
     Args:
-        vocab_size (`int`, *optional*, defaults to 50368):
-            Vocabulary size of the ModernBert decoder model. Defines the number of different tokens that can be represented by the
-            `inputs_ids` passed when calling [`ModernBertDecoderModel`]
-        hidden_size (`int`, *optional*, defaults to 768):
-            Dimension of the hidden representations.
-        intermediate_size (`int`, *optional*, defaults to 1152):
-            Dimension of the MLP representations.
-        num_hidden_layers (`int`, *optional*, defaults to 22):
-            Number of hidden layers in the Transformer decoder.
-        num_attention_heads (`int`, *optional*, defaults to 12):
-            Number of attention heads for each attention layer in the Transformer decoder.
-        hidden_activation (`str` or `function`, *optional*, defaults to `"gelu"`):
-            The non-linear activation function (function or string) in the decoder. Will default to `"gelu"`
-            if not specified.
-        max_position_embeddings (`int`, *optional*, defaults to 8192):
-            The maximum sequence length that this model might ever be used with.
-        initializer_range (`float`, *optional*, defaults to 0.02):
-            The standard deviation of the truncated_normal_initializer for initializing all weight matrices.
-        initializer_cutoff_factor (`float`, *optional*, defaults to 2.0):
-            The cutoff factor for the truncated_normal_initializer for initializing all weight matrices.
-        norm_eps (`float`, *optional*, defaults to 1e-05):
-            The epsilon used by the rms normalization layers.
-        norm_bias (`bool`, *optional*, defaults to `False`):
-            Whether to use bias in the normalization layers.
-        pad_token_id (`int`, *optional*, defaults to 50283):
-            Padding token id.
-        eos_token_id (`int`, *optional*, defaults to 50282):
-            End of stream token id.
-        bos_token_id (`int`, *optional*, defaults to 50281):
-            Beginning of stream token id.
-        cls_token_id (`int`, *optional*, defaults to 50281):
-            Classification token id.
-        sep_token_id (`int`, *optional*, defaults to 50282):
-            Separation token id.
-        global_rope_theta (`float`, *optional*, defaults to 160000.0):
-            The base period of the global RoPE embeddings.
-        attention_bias (`bool`, *optional*, defaults to `False`):
-            Whether to use a bias in the query, key, value and output projection layers during self-attention.
-        attention_dropout (`float`, *optional*, defaults to 0.0):
-            The dropout ratio for the attention probabilities.
-        embedding_dropout (`float`, *optional*, defaults to 0.0):
-            The dropout ratio for the embeddings.
-        mlp_bias (`bool`, *optional*, defaults to `False`):
-            Whether to use bias in the MLP layers.
-        mlp_dropout (`float`, *optional*, defaults to 0.0):
-            The dropout ratio for the MLP layers.
-        decoder_bias (`bool`, *optional*, defaults to `True`):
-            Whether to use bias in the decoder layers.
-        classifier_dropout (`float`, *optional*, defaults to 0.0):
-            The dropout ratio for the classifier.
-        classifier_bias (`bool`, *optional*, defaults to `False`):
-            Whether to use bias in the classifier.
-        classifier_activation (`str`, *optional*, defaults to `"gelu"`):
-            The activation function for the classifier.
-        use_cache (`bool`, *optional*, defaults to `True`):
-            Whether or not the model should return the last key/values attentions (not used by all models). Only
-            relevant if `config.is_decoder=True`.
-        local_attention (`int`, *optional*, defaults to 128):
-            The sliding window size for local attention. Only used for layers that use local attention. Note that for
-            the decoder to match ModernBERT this is actually half of the sliding window size, so 128 => 64.
-        global_attn_every_n_layers (`int`, *optional*, defaults to 3):
-            Every `global_attn_every_n_layers` layers will use global attention instead of local attention.
-        local_rope_theta (`float`, *optional*, defaults to 160000.0):
-            The base period of the local RoPE embeddings. If not specified, defaults to 160000.0
-        layer_types (`list`, *optional*):
-            List of layer types, one for each layer. If not specified, will be automatically generated based on
-            `global_attn_every_n_layers`. Should contain "full_attention" or "sliding_attention".
+            vocab_size (`int`, *optional*, defaults to 50368):
+                Vocabulary size of the ModernBert decoder model. Defines the number of different tokens that can be represented by the
+                `inputs_ids` passed when calling [`ModernBertDecoderModel`]
+            hidden_size (`int`, *optional*, defaults to 768):
+                Dimension of the hidden representations.
+            intermediate_size (`int`, *optional*, defaults to 1152):
+                Dimension of the MLP representations.
+            num_hidden_layers (`int`, *optional*, defaults to 22):
+                Number of hidden layers in the Transformer decoder.
+            num_attention_heads (`int`, *optional*, defaults to 12):
+                Number of attention heads for each attention layer in the Transformer decoder.
+            hidden_activation (`str` or `function`, *optional*, defaults to `"gelu"`):
+                The non-linear activation function (function or string) in the decoder. Will default to `"gelu"`
+                if not specified.
+            max_position_embeddings (`int`, *optional*, defaults to 8192):
+                The maximum sequence length that this model might ever be used with.
+            initializer_range (`float`, *optional*, defaults to 0.02):
+                The standard deviation of the truncated_normal_initializer for initializing all weight matrices.
+            initializer_cutoff_factor (`float`, *optional*, defaults to 2.0):
+                The cutoff factor for the truncated_normal_initializer for initializing all weight matrices.
+            norm_eps (`float`, *optional*, defaults to 1e-05):
+                The epsilon used by the rms normalization layers.
+            norm_bias (`bool`, *optional*, defaults to `False`):
+                Whether to use bias in the normalization layers.
+            pad_token_id (`int`, *optional*, defaults to 50283):
+                Padding token id.
+            eos_token_id (`int`, *optional*, defaults to 50282):
+                End of stream token id.
+            bos_token_id (`int`, *optional*, defaults to 50281):
+                Beginning of stream token id.
+            cls_token_id (`int`, *optional*, defaults to 50281):
+                Classification token id.
+            sep_token_id (`int`, *optional*, defaults to 50282):
+                Separation token id.
+            attention_bias (`bool`, *optional*, defaults to `False`):
+                Whether to use a bias in the query, key, value and output projection layers during self-attention.
+            attention_dropout (`float`, *optional*, defaults to 0.0):
+                The dropout ratio for the attention probabilities.
+            embedding_dropout (`float`, *optional*, defaults to 0.0):
+                The dropout ratio for the embeddings.
+            mlp_bias (`bool`, *optional*, defaults to `False`):
+                Whether to use bias in the MLP layers.
+            mlp_dropout (`float`, *optional*, defaults to 0.0):
+                The dropout ratio for the MLP layers.
+            decoder_bias (`bool`, *optional*, defaults to `True`):
+                Whether to use bias in the decoder layers.
+            classifier_dropout (`float`, *optional*, defaults to 0.0):
+                The dropout ratio for the classifier.
+            classifier_bias (`bool`, *optional*, defaults to `False`):
+                Whether to use bias in the classifier.
+            classifier_activation (`str`, *optional*, defaults to `"gelu"`):
+                The activation function for the classifier.
+            use_cache (`bool`, *optional*, defaults to `True`):
+                Whether or not the model should return the last key/values attentions (not used by all models). Only
+                relevant if `config.is_decoder=True`.
+            local_attention (`int`, *optional*, defaults to 128):
+                The sliding window size for local attention. Only used for layers that use local attention. Note that for
+                the decoder to match ModernBERT this is actually half of the sliding window size, so 128 => 64.
+            global_attn_every_n_layers (`int`, *optional*, defaults to 3):
+                Every `global_attn_every_n_layers` layers will use global attention instead of local attention.
+            layer_types (`list`, *optional*):
+                List of layer types, one for each layer. If not specified, will be automatically generated based on
+                `global_attn_every_n_layers`. Should contain "full_attention" or "sliding_attention".
+            reference_compile (`<fill_type>`, *optional*, defaults to `False`): <fill_docstring>
+            rope_scaling (`<fill_type>`, *optional*): <fill_docstring>
 
     Examples:
 
@@ -138,7 +138,6 @@ class ModernBertDecoderConfig(PretrainedConfig):
         bos_token_id=50281,
         cls_token_id=50281,
         sep_token_id=50282,
-        global_rope_theta=160000.0,
         attention_bias=False,
         attention_dropout=0.0,
         embedding_dropout=0.0,
@@ -151,8 +150,9 @@ class ModernBertDecoderConfig(PretrainedConfig):
         use_cache=True,
         local_attention=128,
         global_attn_every_n_layers=3,
-        local_rope_theta=160000.0,
         layer_types=None,
+        reference_compile=False,
+        rope_scaling=None,
         **kwargs,
     ):
         super().__init__(
@@ -173,7 +173,6 @@ class ModernBertDecoderConfig(PretrainedConfig):
         self.initializer_cutoff_factor = initializer_cutoff_factor
         self.norm_eps = norm_eps
         self.norm_bias = norm_bias
-        self.global_rope_theta = global_rope_theta
         self.attention_bias = attention_bias
         self.attention_dropout = attention_dropout
         self.hidden_activation = hidden_activation
@@ -184,25 +183,44 @@ class ModernBertDecoderConfig(PretrainedConfig):
         self.classifier_dropout = classifier_dropout
         self.classifier_bias = classifier_bias
         self.classifier_activation = classifier_activation
-        self.use_cache = use_cache
-        self.global_attn_every_n_layers = global_attn_every_n_layers
-        self.local_rope_theta = local_rope_theta
-        # for consistency with ModernBert
-        self.reference_compile = False
+        self.reference_compile = reference_compile
 
-        # Set up layer_types for standardized layer type detection
         self.layer_types = layer_types
+
+        # BC -> the pattern used to be a simple int, and it's still present in configs on the Hub
+        self.global_attn_every_n_layers = kwargs.get("global_attn_every_n_layers", 3)
+
         if self.layer_types is None:
-            # Create layer_types based on the alternating pattern
-            self.layer_types = []
-            for layer_id in range(num_hidden_layers):
-                if layer_id % global_attn_every_n_layers != 0:
-                    self.layer_types.append("sliding_attention")
-                else:
-                    self.layer_types.append("full_attention")
+            self.layer_types = [
+                "sliding_attention" if bool((i + 1) % self.global_attn_every_n_layers) else "full_attention"
+                for i in range(self.num_hidden_layers)
+            ]
+        layer_type_validation(self.layer_types)
+
+        # Validate the correctness of rotary position embeddings parameters
+        # The config was saved with a simple rope scaling dict, we need to convert to nested structure per RoPE type
+        rope_theta = getattr(self, "global_rope_theta", 160_000.0)
+        rope_local_base_freq = getattr(self, "local_rope_theta", 10000.0)
+        sliding_attention_rope = {"rope_type": "default", "rope_theta": rope_local_base_freq}
+        full_attention_rope = {"rope_type": "default", "rope_theta": rope_theta}
+        if rope_scaling is not None:
+            if "full_attention" in rope_scaling or "sliding_attention" in rope_scaling:
+                full_attention_rope.update(**rope_scaling.get("full_attention", {}))
+                sliding_attention_rope.update(**rope_scaling.get("sliding_attention", {}))
+            else:
+                full_attention_rope.update(**rope_scaling)
+
+        rope_scaling = {"full_attention": full_attention_rope, "sliding_attention": sliding_attention_rope}
+        self.rope_scaling = {k: v for k, v in rope_scaling.items() if k in self.layer_types}
+        rope_config_validation(self)
 
         # NOTE: sliding window numbers matches ModernBERT but is only half of it
         self.sliding_window = local_attention // 2 if local_attention else -1
+
+    def to_dict(self):
+        output = super().to_dict()
+        output.pop("reference_compile", None)
+        return output
 
 
 __all__ = ["ModernBertDecoderConfig"]
